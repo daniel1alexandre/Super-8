@@ -25,7 +25,7 @@ O torneio Super 8 é um formato dinâmico e consagrado no Beach Tennis individua
 - **Modo TV / Telão**: Visual otimizado de alto contraste para transmissão em telas e TVs na quadra/arena.
 - **Exportação & WhatsApp**: Formatação automática dos resultados para envio com um clique nos grupos do torneio.
 - **Persistência Local (LocalStorage)**: Não perde o andamento dos jogos caso a página seja fechada ou recarregada.
-- **Design Sunset & Sand**: Interface esportiva moderna em Dark Mode com tipografia Google Fonts (*Outfit* e *Plus Jakarta Sans*).
+- **Identidade visual profissional**: tema escuro em grafite-marinho e dourado champagne (extraído da logo DB), tipografia *Bricolage Grotesque* + *Instrument Sans*, ícones SVG e layout responsivo. O tema fica em `src/css/theme.css` e os ícones em `src/js/icons.js`.
 
 ---
 
@@ -42,7 +42,7 @@ Por ser construído com HTML5, CSS3 puro e JavaScript moderno, você pode rodar 
 - **HTML5** Semântico
 - **CSS3 Vanilla** (Variáveis CSS, Flexbox, CSS Grid, Glassmorphism, Micro-animações)
 - **JavaScript Moderno (ES6+)**
-- **Google Fonts** (Outfit + Plus Jakarta Sans)
+- **Google Fonts** (Bricolage Grotesque + Instrument Sans)
 
 ---
 
