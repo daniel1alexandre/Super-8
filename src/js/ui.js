@@ -21,6 +21,8 @@ class TournamentUI {
     const sel = document.getElementById('screen-selection');
     const app = document.getElementById('screen-app');
     if (!sel || !app) return;
+    const groups = document.getElementById('screen-groups');
+    if (groups) groups.classList.add('sel-hidden');
     if (screen === 'selection') {
       sel.classList.remove('sel-hidden');
       app.classList.add('sel-hidden');

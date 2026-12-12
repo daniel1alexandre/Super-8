@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/auth.css">
+  <link rel="stylesheet" href="src/css/groups.css">
   <link rel="icon" href="src/assets/db-eventos-logo.jpg">
 </head>
 <body>
@@ -124,6 +125,19 @@
         </div>
       </div>
 
+      <!-- MENU PRINCIPAL: Torneios Super x Torneios de Grupos -->
+      <nav class="sel-main-menu" id="sel-main-menu">
+        <button type="button" class="sel-menu-btn active" data-menu="super">
+          <span class="sel-menu-icon">🎾</span>
+          <span class="sel-menu-text"><strong>Torneios Super</strong><small>Super 5 a 12 · duplas rotativas</small></span>
+        </button>
+        <button type="button" class="sel-menu-btn" data-menu="groups">
+          <span class="sel-menu-icon">🏆</span>
+          <span class="sel-menu-text"><strong>Torneios de Grupos</strong><small>Regras CBT · grupos + eliminatória</small></span>
+        </button>
+      </nav>
+
+      <div id="menu-super">
       <!-- Seção de Torneios Ativos / Em Andamento -->
       <div id="sel-active-tournaments-section" class="sel-active-tournaments-section sel-hidden">
         <div class="sel-active-section-header">
@@ -200,6 +214,49 @@
         <button id="btn-proceed-setup" class="btn btn-primary btn-xl">
           👥 Cadastrar Participantes
         </button>
+      </div>
+      </div><!-- /menu-super -->
+
+      <!-- MENU: TORNEIOS DE GRUPOS (CBT) -->
+      <div id="menu-groups" class="sel-hidden">
+        <div id="gt-active-section" class="sel-active-tournaments-section sel-hidden">
+          <div class="sel-active-section-header">
+            <div class="sel-active-title-group">
+              <span class="sel-step-chip active-chip">🏆 Grupos</span>
+              <h2 class="sel-step-title">Torneios de Grupos</h2>
+            </div>
+          </div>
+          <div class="active-tournaments-grid" id="gt-active-grid"></div>
+        </div>
+
+        <div class="sel-block" id="gt-create-block">
+          <div class="sel-step-header">
+            <span class="sel-step-chip">Novo</span>
+            <h2 class="sel-step-title">Criar Torneio de Grupos</h2>
+          </div>
+          <div class="tournament-config-card">
+            <div class="form-group-custom">
+              <label class="form-label-custom" for="gt-input-title">Título do Torneio <span class="required-star">*</span></label>
+              <input type="text" id="gt-input-title" class="input-custom" placeholder="Ex: Open de Verão 2027" maxlength="45" />
+            </div>
+            <div class="gt-form-row">
+              <div class="form-group-custom">
+                <label class="form-label-custom" for="gt-input-teams">Quantidade de Duplas <span class="required-star">*</span></label>
+                <input type="number" id="gt-input-teams" class="input-custom" min="3" max="128" value="8" inputmode="numeric" />
+              </div>
+              <div class="form-group-custom">
+                <label class="form-label-custom" for="gt-select-category">Categoria <span class="required-star">*</span></label>
+                <select id="gt-select-category" class="input-custom"></select>
+              </div>
+            </div>
+            <div class="form-group-custom">
+              <label class="form-label-custom">Gênero <span class="required-star">*</span></label>
+              <div class="gender-selector-grid" id="gt-gender-grid"></div>
+            </div>
+            <div class="gt-format-preview" id="gt-format-preview"></div>
+            <button type="button" id="gt-btn-create" class="btn btn-primary btn-xl">👥 Criar e Cadastrar Duplas</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -620,6 +677,36 @@
     </main>
   </div>
 
+  <!-- TELA: TORNEIO DE GRUPOS (CBT) -->
+  <div id="screen-groups" class="app-screen sel-hidden">
+    <header class="app-header">
+      <div class="header-container">
+        <button id="gt-btn-back" type="button" class="btn btn-ghost" title="Voltar para os Torneios de Grupos">← Torneios</button>
+        <div class="logo-area">
+          <img src="src/assets/db-eventos-logo.jpg" alt="DB Eventos" class="header-logo-img" />
+          <div>
+            <h1 class="app-title" id="gt-title">TORNEIO <span>BT</span></h1>
+            <p class="app-subtitle" id="gt-subtitle"></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="gt-btn-share" class="btn btn-secondary"><span class="btn-icon">📤</span> Compartilhar</button>
+          <button id="gt-btn-delete" class="btn btn-danger-outline" title="Excluir Torneio"><span class="btn-icon">🗑️</span> Excluir</button>
+        </div>
+      </div>
+      <nav class="main-tabs">
+        <button class="gt-tab-btn active" data-gtab="teams"><span class="tab-icon">👥</span> Duplas</button>
+        <button class="gt-tab-btn" data-gtab="groups"><span class="tab-icon">🗂️</span> Grupos &amp; Jogos <span class="badge" id="gt-badge-groups">0/0</span></button>
+        <button class="gt-tab-btn" data-gtab="knockout"><span class="tab-icon">🏆</span> Eliminatória</button>
+      </nav>
+    </header>
+    <main class="main-content">
+      <section class="tab-pane active" id="gt-pane-teams"></section>
+      <section class="tab-pane" id="gt-pane-groups"></section>
+      <section class="tab-pane" id="gt-pane-knockout"></section>
+    </main>
+  </div>
+
   <!-- Modal ADMIN: Gerenciar Usuários -->
   <div class="modal-overlay" id="modal-admin-users" style="display:none;">
     <div class="modal-content modal-admin-content">
@@ -863,6 +950,8 @@
   <script src="src/js/tournament-state.js"></script>
   <script src="src/js/auth.js"></script>
   <script src="src/js/ui.js"></script>
+  <script src="src/js/group-engine.js"></script>
+  <script src="src/js/groups-ui.js"></script>
   <script src="src/js/app.js"></script>
 </body>
 </html>

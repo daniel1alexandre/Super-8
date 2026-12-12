@@ -334,7 +334,7 @@ class TournamentStateManager {
   // Acessa o torneio ativo atual
   getActiveTournament() {
     if (!this.data || !this.data.activeTournamentId) return null;
-    const tourn = this.data.tournaments.find(t => t.id === this.data.activeTournamentId) || null;
+    const tourn = this.data.tournaments.find(t => t.id === this.data.activeTournamentId && t.kind !== 'groups') || null;
     if (!tourn) return null;
 
     // Regra de Permissão:
@@ -376,8 +376,9 @@ class TournamentStateManager {
     return this._defaultState;
   }
 
+  // Somente torneios no formato Super (os torneios de grupos têm menu próprio)
   getTournaments() {
-    const list = (this.data && this.data.tournaments) ? this.data.tournaments : [];
+    const list = ((this.data && this.data.tournaments) ? this.data.tournaments : []).filter(t => t.kind !== 'groups');
     const auth = window.authManager;
     // O administrador e o visualizador têm acesso a visualizar todos os torneios.
     // Os operadores têm acesso aos torneios para operar/pontuar.
@@ -445,6 +446,46 @@ class TournamentStateManager {
     this.data.activeTournamentId = id;
     this.saveState();
     return newTournament;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     TORNEIOS DE GRUPOS (regras CBT) — mesmo armazenamento/sincronização
+  ═══════════════════════════════════════════════════════ */
+
+  getGroupTournaments() {
+    const list = (this.data && this.data.tournaments) ? this.data.tournaments : [];
+    return list.filter(t => t.kind === 'groups');
+  }
+
+  getGroupTournament(id) {
+    return this.getGroupTournaments().find(t => t.id === id) || null;
+  }
+
+  createGroupTournament({ title, category, gender, numTeams }) {
+    const GE = window.GroupEngine;
+    const auth = window.authManager;
+    const currentUser = auth ? auth.getCurrentUser() : null;
+    const t = {
+      id: 'g-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+      kind: 'groups',
+      title: (title || '').trim(),
+      category,
+      gender,
+      createdAt: Date.now(),
+      createdBy: currentUser ? currentUser.userId : 'admin-001',
+      createdByUsername: currentUser ? (currentUser.displayName || currentUser.username) : 'Daniel Baumann',
+      phase: 'setup',
+      teams: GE.createTeams(numTeams),
+      groups: [],
+      knockout: null
+    };
+    this.data.tournaments.push(t);
+    this.saveState();
+    return t;
+  }
+
+  saveGroupTournament() {
+    this.saveState();
   }
 
   setSelection(category, format) {

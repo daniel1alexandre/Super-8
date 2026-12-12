@@ -101,6 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (screenLogin)     screenLogin.classList.remove("auth-hidden");
     if (screenSelection) screenSelection.classList.add("sel-hidden");
     if (screenApp)       screenApp.classList.add("sel-hidden");
+    const screenGroups = document.getElementById("screen-groups");
+    if (screenGroups)    screenGroups.classList.add("sel-hidden");
   }
 
   function hideLoginScreen() {
@@ -309,6 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (appInitialized) return;
     appInitialized = true;
     ui.init();
+    if (window.GroupsUI) window.groupsUI = new window.GroupsUI(sm, ui);
     wireAppEvents();
   }
 
@@ -964,6 +967,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.onTournamentsSynced = () => {
     if (!appInitialized) return;
+
+    // Torneios de Grupos têm tela própria
+    if (window.groupsUI) {
+      window.groupsUI.onSynced();
+      if (window.groupsUI.isVisible()) return;
+    }
 
     const screenSelection = document.getElementById("screen-selection");
     const isSelectionActive = screenSelection && !screenSelection.classList.contains("sel-hidden");
