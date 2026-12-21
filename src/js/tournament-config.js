@@ -27,11 +27,31 @@ const TOURNAMENT_FORMATS = {
   }
 };
 
+// ─── Demais formatos Mistas (N Homens + N Mulheres) ──────────────────
+// N par: N-1 rodadas, todos jogam sempre. N ímpar: N rodadas, 1 homem e 1 mulher folgam por rodada.
+[4, 5, 6, 7, 9, 10, 11, 12].forEach(n => {
+  const rounds = n % 2 === 0 ? n - 1 : n;
+  const courts = Math.floor(n / 2);
+  const id = 'super' + n + 'mistas';
+  TOURNAMENT_FORMATS[id] = {
+    id,
+    name: 'Super ' + n + ' Mistas',
+    numeral: String(n),
+    players: n * 2,
+    playersPerGender: n,
+    rounds,
+    courts,
+    description: n + ' Homens + ' + n + ' Mulheres · ' + rounds + ' rodadas · ' + courts + (courts > 1 ? ' quadras' : ' quadra') + (n % 2 ? ' · 1 folga por gênero' : ''),
+    isMixed: true
+  };
+});
+TOURNAMENT_FORMATS.super8mistas.description = '8 Homens + 8 Mulheres · 7 rodadas · 4 quadras';
+
 // Formatos permitidos por categoria
 const CATEGORY_FORMATS = {
   individual: ['super5', 'super6', 'super7', 'super8', 'super9', 'super10', 'super11', 'super12'],
   duplas:     ['super5', 'super6', 'super7', 'super8', 'super9', 'super10', 'super11', 'super12'],
-  mistas:     ['super8mistas']
+  mistas:     ['super4mistas', 'super5mistas', 'super6mistas', 'super7mistas', 'super8mistas', 'super9mistas', 'super10mistas', 'super11mistas', 'super12mistas']
 };
 
 const CATEGORIES = [
@@ -64,16 +84,15 @@ const CATEGORIES = [
   {
     id: 'mistas',
     label: 'Mistas',
-    description: 'Super 8 Mistas Individual\n8 Homens + 8 Mulheres',
+    description: 'Duplas mistas rotativas\nHomens + Mulheres',
     icon: '🔀',
     gradient: 'linear-gradient(135deg, #ff3366 0%, #9b2dca 100%)',
     borderColor: 'rgba(255, 51, 102, 0.5)',
     color: '#ff3366',
     playerLabel: 'Atleta',
     playerPlaceholder: 'Nome do Atleta',
-    singleFormat: 'super8mistas',   // pula grid de formato
-    demoNamesM: ['João Silva','Pedro Costa','Lucas Ramos','Felipe Martins','Rafael Santos','Bruno Carvalho','Thiago Lima','André Rocha'],
-    demoNamesF: ['Ana Lima','Carla Souza','Mariana Rocha','Beatriz Alves','Júlia Ferreira','Vitória Cruz','Camila Dias','Larissa Neves']
+    demoNamesM: ['João Silva','Pedro Costa','Lucas Ramos','Felipe Martins','Rafael Santos','Bruno Carvalho','Thiago Lima','André Rocha','Caio Ferreira','Diego Alves','Enzo Carvalho','Gabriel Nunes'],
+    demoNamesF: ['Ana Lima','Carla Souza','Mariana Rocha','Beatriz Alves','Júlia Ferreira','Vitória Cruz','Camila Dias','Larissa Neves','Fernanda Santos','Bruna Costa','Isabela Ramos','Letícia Martins']
   }
 ];
 

@@ -438,7 +438,7 @@ class TournamentUI {
     }
     if (leaderTitle) {
       leaderTitle.textContent = isMixed
-        ? 'Classificação Mistas · Super 8 Individual'
+        ? 'Classificação Mistas · ' + fmt.name
         : 'Classificação Geral · ' + (active.title || cat.label);
     }
     if (leaderCol) {
@@ -447,17 +447,17 @@ class TournamentUI {
 
     if (setupTitle) {
       setupTitle.textContent = isMixed
-        ? 'Inscrição dos Atletas — Super 8 Mistas Individual'
+        ? 'Inscrição dos Atletas — ' + fmt.name
         : 'Inscrição: ' + (active.title || (fmt.players + ' Participantes'));
     }
     if (setupDesc) {
       setupDesc.textContent = isMixed
-        ? 'Insira os nomes dos 8 Homens e 8 Mulheres que disputarão o torneio.'
+        ? 'Insira os nomes dos ' + fmt.playersPerGender + ' Homens e ' + fmt.playersPerGender + ' Mulheres que disputarão o torneio.'
         : 'Insira os nomes dos participantes de ' + (active.title || fmt.name) + ' (' + genderLabel + ').';
     }
     if (setupInfo) {
       if (isMixed) {
-        setupInfo.innerHTML = '<strong>Super 8 Mistas Individual:</strong> 8 Homens + 8 Mulheres · 7 rodadas · 4 quadras por rodada · Duplas mistas rotativas.';
+        setupInfo.innerHTML = '<strong>' + fmt.name + ':</strong> ' + fmt.playersPerGender + ' Homens + ' + fmt.playersPerGender + ' Mulheres · ' + fmt.rounds + ' rodadas · ' + fmt.courts + (fmt.courts > 1 ? ' quadras' : ' quadra') + ' por rodada · Duplas mistas rotativas' + (fmt.playersPerGender % 2 ? ' · 1 homem e 1 mulher folgam por rodada' : '') + '.';
       } else if (active.category === 'duplas') {
         const nr = fmt.players % 2 === 0 ? fmt.players - 1 : fmt.players;
         setupInfo.innerHTML = '<strong>' + (active.title || fmt.name) + ':</strong> ' + fmt.players + ' duplas · ' + nr + ' rodadas · ' + genderLabel;
@@ -491,7 +491,7 @@ class TournamentUI {
       menSection.innerHTML =
         '<div class="gender-section-header">' +
           '<span class="gender-badge men">👨 Homens</span>' +
-          '<span class="gender-count">8 atletas</span>' +
+          '<span class="gender-count">' + (fmt.playersPerGender || 8) + ' atletas</span>' +
         '</div>' +
         '<div class="gender-players-grid" id="men-players-grid"></div>';
       container.appendChild(menSection);
@@ -515,7 +515,7 @@ class TournamentUI {
       womenSection.innerHTML =
         '<div class="gender-section-header">' +
           '<span class="gender-badge women">👩 Mulheres</span>' +
-          '<span class="gender-count">8 atletas</span>' +
+          '<span class="gender-count">' + (fmt.playersPerGender || 8) + ' atletas</span>' +
         '</div>' +
         '<div class="gender-players-grid" id="women-players-grid"></div>';
       container.appendChild(womenSection);
@@ -1076,6 +1076,10 @@ class TournamentUI {
       if (dualSection)   dualSection.style.display   = 'block';
 
       const { men, women } = this.sm.getMixedLeaderboards();
+      const bMen = document.getElementById('badge-count-men');
+      const bWomen = document.getElementById('badge-count-women');
+      if (bMen) bMen.textContent = men.length + ' Homens';
+      if (bWomen) bWomen.textContent = women.length + ' Mulheres';
 
       this._renderPodium('podium-men', men);
       this._renderPodium('podium-women', women);
@@ -1111,33 +1115,61 @@ class TournamentUI {
     const isMixed = !!fmt.isMixed;
     const g = active.gender || 'masculino';
     const genderLabel = g === 'feminino' ? '👩 Feminino' : g === 'misto' ? '🔀 Misto' : '👨 Masculino';
+    const SF = window.ShareFormat;
+    const pct = total ? Math.round((completed / total) * 100) : 0;
 
-    let text = '🎾 *' + (active.title || fmt.name) + '* (' + fmt.name + ' · ' + cat.label + ' · ' + genderLabel + ') 🎾\n';
-    text += 'Progresso: ' + completed + '/' + total + ' partidas realizadas\n\n';
+    const rankLine = (st, i, withGP) =>
+      SF.medal(i) + ' *' + st.name + '* — ' + st.wins + 'V · ' + (withGP ? st.gamesWon + ' GP · ' : '') + 'Saldo ' + SF.signed(st.balance);
 
+    const sections = [];
     if (isMixed) {
       const { men, women } = this.sm.getMixedLeaderboards();
-      text += '👨 *CLASSIFICAÇÃO MASCULINA:*\n';
-      men.forEach((st, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + 'º';
-        text += medal + ' *' + st.name + '* - ' + st.wins + 'V | Saldo: ' + (st.balance > 0 ? '+' : '') + st.balance + '\n';
-      });
-      text += '\n👩 *CLASSIFICAÇÃO FEMININA:*\n';
-      women.forEach((st, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + 'º';
-        text += medal + ' *' + st.name + '* - ' + st.wins + 'V | Saldo: ' + (st.balance > 0 ? '+' : '') + st.balance + '\n';
-      });
+      sections.push({ title: '👨 *CLASSIFICAÇÃO MASCULINA*', lines: men.map((st, i) => rankLine(st, i, false)) });
+      sections.push({ title: '👩 *CLASSIFICAÇÃO FEMININA*', lines: women.map((st, i) => rankLine(st, i, false)) });
     } else {
       const list = this.sm.getLeaderboard();
-      text += '🏆 *CLASSIFICAÇÃO GERAL:*\n';
-      list.forEach((st, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + 'º';
-        text += medal + ' *' + st.name + '* - ' + st.wins + 'V | ' + st.gamesWon + ' GP | Saldo: ' + (st.balance > 0 ? '+' : '') + st.balance + '\n';
-      });
+      sections.push({ title: '🏆 *CLASSIFICAÇÃO GERAL*', lines: list.map((st, i) => rankLine(st, i, true)) });
     }
 
-    text += '\n⚡ Gerado pelo Super Beach Tennis Tournament App';
-    return text;
+    // Resultados da última rodada com jogos encerrados e jogos da próxima rodada pendente
+    const plainTeam = (team) => {
+      if (!team || !team.length) return '—';
+      if (active.category === 'duplas') return team[0].name;
+      return team.map(p => p.name).join(' & ');
+    };
+    const rounds = active.rounds || [];
+    const realMatches = (rd) => (rd.matches || []).filter(m => !m.isByeMatch);
+    const lastPlayed = [...rounds].reverse().find(rd => realMatches(rd).some(m => m.finished));
+    if (lastPlayed) {
+      sections.push({
+        title: '✅ *RESULTADOS · RODADA ' + lastPlayed.round + '*',
+        lines: realMatches(lastPlayed).filter(m => m.finished).map(m => {
+          const a = m.scoreA > m.scoreB ? '*' + plainTeam(m.teamA) + '*' : plainTeam(m.teamA);
+          const b = m.scoreB > m.scoreA ? '*' + plainTeam(m.teamB) + '*' : plainTeam(m.teamB);
+          return '▪️ ' + a + '  ' + m.scoreA + ' x ' + m.scoreB + '  ' + b;
+        })
+      });
+    }
+    const nextRound = rounds.find(rd => realMatches(rd).some(m => !m.finished));
+    if (nextRound) {
+      const lines = realMatches(nextRound).filter(m => !m.finished).map(m =>
+        '▪️ ' + (m.court ? m.court + ': ' : '') + plainTeam(m.teamA) + '  x  ' + plainTeam(m.teamB));
+      if (nextRound.byePlayers && nextRound.byePlayers.length) {
+        lines.push('💤 Folga: ' + nextRound.byePlayers.map(p => p.name).join(', '));
+      }
+      sections.push({ title: '⏳ *PRÓXIMOS JOGOS · RODADA ' + nextRound.round + '*', lines });
+    } else if (total > 0 && completed === total) {
+      sections.push({ title: '🏁 *TORNEIO ENCERRADO*', lines: ['Parabéns a todos os atletas! 👏'] });
+    }
+
+    return SF.build({
+      eventName: active.title || fmt.name,
+      details: [
+        '📋 ' + fmt.name + ' · ' + cat.label + ' · ' + genderLabel,
+        '📊 Progresso: ' + completed + '/' + total + ' partidas (' + pct + '%)'
+      ],
+      sections
+    });
   }
 
   _refreshMatchupsIfActive() {
@@ -1604,8 +1636,42 @@ class TournamentUI {
     document.querySelectorAll('.tv-filter-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const filter = e.currentTarget.dataset.filter;
+        // Escolha manual de filtro pausa o rodízio automático
+        this.stopTvRotation();
         this.setTvFilter(filter);
       });
+    });
+
+    // Rodízio automático Realizados ⇄ Por Acontecer
+    const btnRotate = document.getElementById('btn-tv-rotate');
+    if (btnRotate) {
+      btnRotate.addEventListener('click', () => {
+        if (this._tvAutoRotate) this.stopTvRotation();
+        else this.startTvRotation();
+      });
+    }
+
+    // Espelhar na TV
+    const btnMirror = document.getElementById('btn-tv-mirror');
+    if (btnMirror) btnMirror.addEventListener('click', () => this.openTvMirrorModal());
+    const closeMirror = () => { const m = document.getElementById('modal-tv-mirror'); if (m) m.style.display = 'none'; };
+    ['btn-close-mirror', 'btn-mirror-close-footer'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeMirror);
+    });
+    const btnPrepare = document.getElementById('btn-mirror-prepare');
+    if (btnPrepare) {
+      btnPrepare.addEventListener('click', () => {
+        closeMirror();
+        this.prepareTvScreen();
+      });
+    }
+
+    // Reativar o bloqueio de tela apagada ao voltar para o app
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && document.body.classList.contains('tv-mode')) {
+        this._requestWakeLock();
+      }
     });
 
     // Botão Sair do Modo TV no topo
@@ -1660,7 +1726,15 @@ class TournamentUI {
       this.setTvView(this._tvView || 'matches');
       this.renderTvMode();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      this._requestWakeLock();
+      // Rodízio automático ligado por padrão (a menos que o usuário tenha pausado)
+      if (this._tvAutoRotate !== false) this.startTvRotation();
+      else this._updateTvRotateButton();
     } else {
+      this._clearTvRotationTimers();
+      const ind = document.getElementById('tv-rotation-indicator');
+      if (ind) ind.style.display = 'none';
+      this._releaseWakeLock();
       document.body.classList.remove('tv-mode');
       if (btn) {
         btn.classList.replace('btn-primary', 'btn-secondary');
@@ -1718,6 +1792,11 @@ class TournamentUI {
       paneLeaderboard.style.display = 'none';
       this.renderTvMiniCards(this._tvFilter || 'all');
     }
+
+    // Ao trocar de visão com o rodízio ligado, recomeça o ciclo na nova visão
+    if (this._tvAutoRotate && document.body.classList.contains('tv-mode')) {
+      this._tvRotateStep(true);
+    }
   }
 
   setTvFilter(filter) {
@@ -1726,6 +1805,217 @@ class TournamentUI {
       btn.classList.toggle('active', btn.dataset.filter === filter);
     });
     this.renderTvMiniCards(filter);
+  }
+
+  /* ─── RODÍZIO AUTOMÁTICO NO TELÃO (Realizados ⇄ Por Acontecer) ─── */
+
+  _tvMatchCounts() {
+    let finished = 0, pending = 0;
+    (this.sm.state.rounds || []).forEach(rd => (rd.matches || []).forEach(m => {
+      if (m.isByeMatch) return;
+      if (m.finished) finished++; else pending++;
+    }));
+    return { finished, pending };
+  }
+
+  startTvRotation() {
+    this._tvAutoRotate = true;
+    this._updateTvRotateButton();
+    this._tvRotateStep(true);
+  }
+
+  stopTvRotation() {
+    this._tvAutoRotate = false;
+    this._clearTvRotationTimers();
+    this._updateTvRotateButton();
+    const ind = document.getElementById('tv-rotation-indicator');
+    if (ind) ind.style.display = 'none';
+  }
+
+  _clearTvRotationTimers() {
+    if (this._tvRotateTimer) { clearTimeout(this._tvRotateTimer); this._tvRotateTimer = null; }
+    if (this._tvScrollDelay) { clearTimeout(this._tvScrollDelay); this._tvScrollDelay = null; }
+    if (this._tvScrollRaf) { cancelAnimationFrame(this._tvScrollRaf); this._tvScrollRaf = null; }
+  }
+
+  _updateTvRotateButton() {
+    const btn = document.getElementById('btn-tv-rotate');
+    if (!btn) return;
+    btn.classList.toggle('is-on', !!this._tvAutoRotate);
+    btn.innerHTML = this._tvAutoRotate ? '⏸ Pausar Rodízio' : '🔄 Rodízio Automático';
+  }
+
+  _tvRotateStep(first) {
+    this._clearTvRotationTimers();
+    if (!this._tvAutoRotate || !document.body.classList.contains('tv-mode')) return;
+
+    const ind = document.getElementById('tv-rotation-indicator');
+    const labels = { finished: '✅ Realizados', pending: '⏳ Por Acontecer' };
+    const counts = this._tvMatchCounts();
+    const seq = ['finished', 'pending'].filter(f => counts[f] > 0);
+
+    // Somente a classificação visível ou nenhum jogo: aguarda e verifica de novo
+    if (this._tvView === 'leaderboard' || !seq.length) {
+      if (ind) ind.style.display = 'none';
+      this._tvRotateTimer = setTimeout(() => this._tvRotateStep(true), 8000);
+      return;
+    }
+
+    let next;
+    if (first) {
+      next = seq.includes(this._tvFilter) ? this._tvFilter : seq[0];
+    } else {
+      const idx = seq.indexOf(this._tvFilter);
+      next = seq[(idx + 1) % seq.length];
+    }
+    this.setTvFilter(next);
+    window.scrollTo({ top: 0 });
+
+    // Tempo de exibição: mínimo 12s; se a lista não couber na tela, rola suavemente até o fim
+    const HOLD_TOP = 4000, HOLD_END = 3000, PX_PER_SEC = 45;
+    const overflow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollMs = overflow > 0 ? (overflow / PX_PER_SEC) * 1000 : 0;
+    const duration = Math.max(12000, HOLD_TOP + scrollMs + HOLD_END);
+
+    if (ind) {
+      ind.style.display = 'flex';
+      const lbl = document.getElementById('tv-rotation-label');
+      const nxt = document.getElementById('tv-rotation-next');
+      if (lbl) lbl.innerHTML = 'Exibindo agora: <strong>' + labels[next] + '</strong>';
+      if (nxt) {
+        const after = seq.length > 1 ? seq[(seq.indexOf(next) + 1) % seq.length] : null;
+        nxt.textContent = after ? 'A seguir: ' + labels[after] : 'Atualizando automaticamente';
+      }
+      const bar = document.getElementById('tv-rotation-progress-bar');
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        void bar.offsetWidth;
+        bar.style.transition = 'width ' + duration + 'ms linear';
+        bar.style.width = '100%';
+      }
+    }
+
+    if (scrollMs > 0) {
+      this._tvScrollDelay = setTimeout(() => {
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / scrollMs);
+          window.scrollTo({ top: overflow * t });
+          if (t < 1) this._tvScrollRaf = requestAnimationFrame(tick);
+        };
+        this._tvScrollRaf = requestAnimationFrame(tick);
+      }, HOLD_TOP);
+    }
+
+    this._tvRotateTimer = setTimeout(() => this._tvRotateStep(false), duration);
+  }
+
+  /* ─── ESPELHAR NA TV ─────────────────────────────────── */
+
+  _detectMirrorPlatform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    if (/Macintosh|Mac OS X/i.test(ua)) return 'mac';
+    if (/Windows/i.test(ua)) return 'windows';
+    return 'other';
+  }
+
+  openTvMirrorModal() {
+    const modal = document.getElementById('modal-tv-mirror');
+    const box = document.getElementById('mirror-steps');
+    if (!modal || !box) return;
+
+    const guides = {
+      ios: {
+        title: '🍎 iPhone / iPad (AirPlay)',
+        steps: [
+          'Abra a <strong>Central de Controle</strong> (deslize para baixo no canto superior direito).',
+          'Toque em <strong>Espelhar Tela</strong> (ícone de dois retângulos).',
+          'Escolha a <strong>Apple TV</strong> ou a Smart TV compatível com <strong>AirPlay</strong> (Samsung, LG, Sony, TCL…).',
+          'Volte ao app e toque em <strong>Preparar tela</strong>. Deite o aparelho para usar a TV inteira.'
+        ]
+      },
+      android: {
+        title: '🤖 Android (Chromecast / Smart View / Miracast)',
+        steps: [
+          'Deslize a barra de notificações para baixo <strong>duas vezes</strong>.',
+          'Toque em <strong>Smart View</strong> (Samsung), <strong>Transmitir tela</strong>, <strong>Espelhamento</strong> ou <strong>Screen Cast</strong>.',
+          'Escolha a TV (Chromecast, Google TV, Smart TV com espelhamento).',
+          'Volte ao app e toque em <strong>Preparar tela</strong>.'
+        ]
+      },
+      windows: {
+        title: '🪟 Computador Windows',
+        steps: [
+          'Pressione <strong>Windows + K</strong> e escolha a TV (Miracast) — ou, no Chrome/Edge, abra o menu <strong>⋮ → Transmitir…</strong> e escolha o Chromecast/TV.',
+          'No Chrome, em <strong>Fontes</strong>, selecione <strong>Transmitir guia</strong> para mostrar só o placar.',
+          'Toque em <strong>Preparar tela</strong> para ocupar a TV inteira.'
+        ]
+      },
+      mac: {
+        title: '💻 Mac',
+        steps: [
+          'Abra a <strong>Central de Controle</strong> → <strong>Espelhamento de Tela</strong> e escolha a Apple TV / TV AirPlay — ou, no Chrome, menu <strong>⋮ → Transmitir…</strong>.',
+          'Toque em <strong>Preparar tela</strong> para ocupar a TV inteira.'
+        ]
+      },
+      hdmi: {
+        title: '🔌 Com cabo HDMI',
+        steps: [
+          'Conecte o computador/celular à TV pelo cabo (ou adaptador USB-C → HDMI).',
+          'Selecione na TV a entrada HDMI correta e escolha <strong>Duplicar</strong> a tela.',
+          'Toque em <strong>Preparar tela</strong>.'
+        ]
+      }
+    };
+
+    const detected = this._detectMirrorPlatform();
+    const primaryKey = guides[detected] ? detected : null;
+    const renderGuide = (g, isPrimary) =>
+      '<div class="mirror-guide' + (isPrimary ? ' is-primary' : '') + '">' +
+        '<div class="mirror-guide-title">' + g.title + (isPrimary ? ' <span class="mirror-detected">Seu aparelho</span>' : '') + '</div>' +
+        '<ol>' + g.steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+      '</div>';
+
+    let html = primaryKey ? renderGuide(guides[primaryKey], true) : '';
+    const others = Object.keys(guides).filter(k => k !== primaryKey);
+    html += '<details class="mirror-others"' + (primaryKey ? '' : ' open') + '><summary>Outros aparelhos</summary>' +
+      others.map(k => renderGuide(guides[k], false)).join('') + '</details>';
+    box.innerHTML = html;
+
+    modal.style.display = 'flex';
+  }
+
+  async prepareTvScreen() {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) { /* iPhone não permite tela cheia em páginas: segue sem */ }
+    try {
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+    } catch (e) { /* nem todo aparelho permite travar a orientação */ }
+    this._requestWakeLock();
+    if (this._tvAutoRotate !== false) this.startTvRotation();
+    this.showToast('📺 Tela pronta para a TV! O rodízio de jogos continua automático.');
+  }
+
+  async _requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible' && !this._wakeLock) {
+        this._wakeLock = await navigator.wakeLock.request('screen');
+        this._wakeLock.addEventListener('release', () => { this._wakeLock = null; });
+      }
+    } catch (e) { this._wakeLock = null; }
+  }
+
+  _releaseWakeLock() {
+    if (this._wakeLock) {
+      this._wakeLock.release().catch(() => {});
+      this._wakeLock = null;
+    }
   }
 
   renderTvMode() {

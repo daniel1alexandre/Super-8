@@ -364,6 +364,12 @@
                 📺 Dividir Tela
               </button>
             </div>
+            <button type="button" class="btn-tv-action btn-tv-rotate is-on" id="btn-tv-rotate" title="Alternar automaticamente entre Realizados e Por Acontecer">
+              ⏸ Pausar Rodízio
+            </button>
+            <button type="button" class="btn-tv-action btn-tv-mirror" id="btn-tv-mirror" title="Espelhar esta tela em uma TV (AirPlay, Chromecast, Smart View, Miracast)">
+              📡 Espelhar na TV
+            </button>
             <button type="button" class="btn-tv-action btn-tv-fullscreen" id="btn-tv-fullscreen" title="Alternar tela cheia">
               ⛶ Tela Cheia
             </button>
@@ -393,6 +399,13 @@
                 <span class="tv-legend-pill pill-finished"><span class="legend-color-box bg-finished"></span> Realizado</span>
                 <span class="tv-legend-pill pill-pending"><span class="legend-color-box bg-pending"></span> Por Acontecer</span>
               </div>
+            </div>
+
+            <!-- Indicador do Rodízio Automático (Realizados ⇄ Por Acontecer) -->
+            <div class="tv-rotation-indicator" id="tv-rotation-indicator" style="display:none;">
+              <span class="tv-rotation-label" id="tv-rotation-label">Exibindo</span>
+              <span class="tv-rotation-next" id="tv-rotation-next"></span>
+              <div class="tv-rotation-progress"><div class="tv-rotation-progress-bar" id="tv-rotation-progress-bar"></div></div>
             </div>
 
             <!-- Grade Dinâmica de Rodadas com Mini Cards -->
@@ -522,7 +535,7 @@
             <div class="dual-column">
               <div class="dual-column-header men-header">
                 <span class="gender-badge men">👨 Classificação Masculina</span>
-                <span class="badge-accent">8 Homens</span>
+                <span class="badge-accent" id="badge-count-men">8 Homens</span>
               </div>
               <div class="podium-wrapper podium-compact" id="podium-men"></div>
               <div class="card table-card">
@@ -551,7 +564,7 @@
             <div class="dual-column">
               <div class="dual-column-header women-header">
                 <span class="gender-badge women">👩 Classificação Feminina</span>
-                <span class="badge-accent">8 Mulheres</span>
+                <span class="badge-accent" id="badge-count-women">8 Mulheres</span>
               </div>
               <div class="podium-wrapper podium-compact" id="podium-women"></div>
               <div class="card table-card">
@@ -875,12 +888,34 @@
         <button class="btn-close" id="btn-close-modal">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-instruction">Texto formatado para WhatsApp:</p>
-        <textarea id="share-text-area" class="share-textarea" readonly rows="10"></textarea>
+        <p class="modal-instruction">Prévia da mensagem (cabeçalho do app, nome do evento e informações):</p>
+        <textarea id="share-text-area" class="share-textarea" readonly rows="14"></textarea>
       </div>
       <div class="modal-footer">
+        <button id="btn-native-share" class="btn btn-secondary" style="display:none;">📤 Compartilhar…</button>
         <button id="btn-copy-share" class="btn btn-primary">📋 Copiar</button>
         <button id="btn-open-whatsapp" class="btn btn-whatsapp">💬 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Espelhar na TV -->
+  <div class="modal-overlay" id="modal-tv-mirror" style="display:none;">
+    <div class="modal-content modal-mirror-content">
+      <div class="modal-header">
+        <h3 class="modal-title">📡 Espelhar na TV</h3>
+        <button class="btn-close" id="btn-close-mirror">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-instruction">Conecte o aparelho e a TV na <strong>mesma rede Wi-Fi</strong> e use o espelhamento de tela do seu aparelho:</p>
+        <div class="mirror-steps" id="mirror-steps"></div>
+        <div class="mirror-tips">
+          💡 Ao tocar em <strong>Preparar tela</strong>, o app entra em tela cheia, deita a tela (paisagem) quando possível e impede que o aparelho apague durante o torneio. O rodízio entre <strong>Realizados</strong> e <strong>Por Acontecer</strong> continua automático na TV.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-mirror-prepare" class="btn btn-primary">⛶ Preparar tela</button>
+        <button id="btn-mirror-close-footer" class="btn btn-secondary">Fechar</button>
       </div>
     </div>
   </div>
@@ -946,6 +981,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="src/js/firebase-config.js"></script>
   <script src="src/js/tournament-config.js"></script>
+  <script src="src/js/share-format.js"></script>
   <script src="src/js/round-robin-engine.js"></script>
   <script src="src/js/tournament-state.js"></script>
   <script src="src/js/auth.js"></script>
