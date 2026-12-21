@@ -4706,3 +4706,175 @@ body.tv-mode #tv-mode-dashboard {
 
 
 
+
+/* ═══════════════════════════════════════════════════════
+   MODO TV · RODÍZIO AUTOMÁTICO + ESPELHAR NA TV
+═══════════════════════════════════════════════════════ */
+.btn-tv-rotate.is-on {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.btn-tv-mirror {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.tv-rotation-indicator {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  background: rgba(18, 26, 44, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1rem 0.7rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.tv-rotation-label {
+  font-size: 1rem;
+  color: #f1f5f9;
+}
+
+.tv-rotation-next {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+
+.tv-rotation-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tv-rotation-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-orange), #f97316);
+}
+
+.modal-mirror-content {
+  max-width: 560px;
+}
+
+.mirror-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.mirror-guide {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+}
+
+.mirror-guide.is-primary {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.mirror-guide-title {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mirror-detected {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.mirror-guide ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.mirror-guide ol strong {
+  color: #f1f5f9;
+}
+
+.mirror-others summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.6rem;
+}
+
+.mirror-others .mirror-guide {
+  margin-bottom: 0.6rem;
+}
+
+.mirror-tips {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: rgba(255, 159, 28, 0.08);
+  border: 1px solid rgba(255, 159, 28, 0.25);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.85rem;
+}
+
+/* Prévia do compartilhamento (cabeçalho padrão) */
+.share-textarea {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+/* Modo TV no celular: barra de ações quebra em linhas em vez de vazar da tela */
+@media (max-width: 600px) {
+  body.tv-mode .main-content {
+    padding: 0.6rem 0.6rem 1.5rem !important;
+  }
+  .tv-control-bar {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tv-headings {
+    min-width: 0;
+  }
+  .tv-main-title {
+    overflow-wrap: anywhere;
+  }
+  .tv-toolbar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tv-view-switch-group {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+  .tv-view-switch-group .btn-tv-view {
+    flex: 1 1 auto;
+  }
+  .tv-toolbar-actions .btn-tv-action {
+    justify-content: center;
+    min-width: 0;
+  }
+  .tv-rotation-next {
+    margin-left: 0;
+  }
+}

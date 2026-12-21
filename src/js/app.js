@@ -533,6 +533,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const text = encodeURIComponent(document.getElementById("share-text-area").value);
       window.open("https://api.whatsapp.com/send?text=" + text, "_blank");
     });
+    // Compartilhamento nativo do celular (WhatsApp, Instagram, Telegram, e-mail…)
+    const btnNativeShare = document.getElementById("btn-native-share");
+    if (btnNativeShare && navigator.share) {
+      btnNativeShare.style.display = "";
+      btnNativeShare.addEventListener("click", () => {
+        const active = sm.getActiveTournament();
+        navigator.share({
+          title: (active && active.title) || window.ShareFormat.APP_NAME,
+          text: document.getElementById("share-text-area").value
+        }).catch(() => {});
+      });
+    }
 
     /* ─── CANCELAR / EXCLUIR TORNEIO ─── */
     const modalDelete        = document.getElementById("modal-confirm-delete");

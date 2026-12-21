@@ -39,5 +39,31 @@ check('Super 8 Mistas', () => {
     assert.ok((res.opp[key(a, b)] || 0) <= 2, 'confronto H x M repetido demais');
   }));
 });
+// Demais formatos Mistas: N Homens + N Mulheres
+// Máximo de parcerias mistas repetidas tolerado por tamanho (9, 11 e 12 têm 1 repetição)
+const MIXED_MAX_PARTNER_REPEATS = { 9: 1, 11: 1, 12: 1 };
+for (const n of [4, 5, 6, 7, 9, 10, 11, 12]) {
+  check(`Super ${n} Mistas`, () => {
+    const men = mk(n, 'm', 'm'), women = mk(n, 'f', 'f');
+    const mi = men.map(p => p.id), wi = women.map(p => p.id);
+    const rounds = E.generateTournamentMatches([...men, ...women], 'mistas');
+    assert.strictEqual(rounds.length, n % 2 === 0 ? n - 1 : n, 'número de rodadas');
+    // Folgas viram "partida de folga" como no app, para o analisador contar todo mundo
+    rounds.forEach(r => { if (r.byePlayers.length) r.matches.push({ isByeMatch: true, teamA: r.byePlayers }); });
+    const res = analyze(rounds, [...mi, ...wi], '');
+    assert.deepStrictEqual(res.issues, [], 'atleta repetido/ausente na rodada');
+    assert.deepStrictEqual(pairStats(res.opp, mi), { 1: n * (n - 1) / 2 }, 'H x H');
+    assert.deepStrictEqual(pairStats(res.opp, wi), { 1: n * (n - 1) / 2 }, 'M x M');
+    let repeats = 0, maxCross = 0;
+    mi.forEach(a => wi.forEach(b => {
+      repeats += Math.max(0, (res.partner[key(a, b)] || 0) - 1);
+      maxCross = Math.max(maxCross, res.opp[key(a, b)] || 0);
+    }));
+    assert.ok(repeats <= (MIXED_MAX_PARTNER_REPEATS[n] || 0), 'duplas mistas repetidas: ' + repeats);
+    assert.ok(maxCross <= 4, 'confronto H x M repetido demais: ' + maxCross);
+    const g = Object.values(res.games); assert.ok(Math.max(...g) === Math.min(...g), 'jogos desbalanceados');
+    if (n % 2) assert.ok(Object.values(res.byes).every(v => v === 1), 'cada atleta deve folgar exatamente 1x');
+  });
+}
 if (fails) { console.log(`\n${fails} falha(s)`); process.exit(1); }
 console.log('\nTodas as grades OK');

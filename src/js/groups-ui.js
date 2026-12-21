@@ -564,27 +564,37 @@ class GroupsUI {
   shareText(t) {
     const GE = this.GE;
     const map = GE.teamsMap(t);
-    const L = ['🏆 *' + t.title + '*', this.categoryLabel(t.category) + ' · ' + this.genderLabel(t.gender) + ' · ' + t.teams.length + ' duplas', ''];
+    const SF = window.ShareFormat;
+    const sections = [];
     (t.groups || []).forEach(g => {
-      L.push('*Grupo ' + g.name + '*');
-      GE.groupStandings(g, map).forEach(r => L.push((r.wo ? 'W.O.' : r.position + 'º') + ' ' + this.teamName(t, r.id) + ' — ' + r.wins + 'V · SG ' + (r.gameDiff > 0 ? '+' : '') + r.gameDiff));
-      g.matches.filter(m => m.finished).forEach(m => L.push('   ' + this.teamName(t, m.a) + ' ' + m.ga + 'x' + m.gb + ' ' + this.teamName(t, m.b)));
-      L.push('');
+      const lines = GE.groupStandings(g, map).map(r =>
+        (r.wo ? '❌ W.O.' : SF.medal(r.position - 1)) + ' *' + this.teamName(t, r.id) + '* — ' + r.wins + 'V · SG ' + SF.signed(r.gameDiff));
+      const played = g.matches.filter(m => m.finished);
+      if (played.length) {
+        lines.push('_Jogos:_');
+        played.forEach(m => lines.push('▪️ ' + this.teamName(t, m.a) + '  ' + m.ga + ' x ' + m.gb + '  ' + this.teamName(t, m.b)));
+      }
+      sections.push({ title: '🔷 *GRUPO ' + g.name + '*', lines });
     });
     if (t.knockout) {
       t.knockout.rounds.forEach(round => {
         const games = round.matches.filter(m => !m.bye && m.a && m.b);
         if (!games.length) return;
-        L.push('*' + round.name + '*');
-        games.forEach(m => {
-          const res = m.woWinner ? 'W.O.' : (m.sets || []).map(s => s[0] + '/' + s[1]).join(' ');
-          L.push('   ' + this.teamName(t, m.a) + ' x ' + this.teamName(t, m.b) + (res ? '  (' + res + ')' : ''));
+        sections.push({
+          title: '⚔️ *' + String(round.name).toUpperCase() + '*',
+          lines: games.map(m => {
+            const res = m.woWinner ? 'W.O.' : (m.sets || []).map(s => s[0] + '/' + s[1]).join(' ');
+            return '▪️ ' + this.teamName(t, m.a) + '  x  ' + this.teamName(t, m.b) + (res ? '  (' + res + ')' : '');
+          })
         });
-        L.push('');
       });
-      if (t.knockout.champion) L.push('🥇 Campeã: *' + this.teamName(t, t.knockout.champion) + '*');
+      if (t.knockout.champion) sections.push({ title: '🏆 *CAMPEÃ*', lines: ['🥇 *' + this.teamName(t, t.knockout.champion) + '*'] });
     }
-    return L.join('\n');
+    return SF.build({
+      eventName: t.title,
+      details: ['📋 Torneio de Grupos · ' + this.categoryLabel(t.category) + ' · ' + this.genderLabel(t.gender) + ' · ' + t.teams.length + ' duplas'],
+      sections
+    });
   }
 
   async share() {
