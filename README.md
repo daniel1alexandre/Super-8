@@ -39,7 +39,7 @@ No menu **Torneios de Grupos** o organizador informa o título, a quantidade de 
 - **Leaderboard com Pódio Top 3**: Tabela de classificação individual atualizada instantaneamente a cada game marcado.
 - **Modo TV / Telão**: Visual de alto contraste para telas e TVs na quadra/arena, com botão **📡 Espelhar na TV** com o passo a passo de AirPlay, Chromecast/Smart View, Miracast e HDMI (a tela não apaga durante o torneio).
 - **Compartilhar (WhatsApp)**: Mensagem padronizada com cabeçalho do app, nome do evento e as informações (classificação, últimos resultados e próximos jogos), em todos os torneios.
-- **Mistas em vários formatos**: Super 4 a Super 12 Mistas (N homens + N mulheres), com grades que fazem cada atleta enfrentar uma vez cada pessoa do mesmo gênero.
+- **Mistas em vários formatos**: Super 4 a Super 12 Mistas (N homens + N mulheres), com grades que fazem cada atleta enfrentar uma vez cada pessoa do mesmo gênero, sem repetir dupla mista e com no máximo 2 confrontos entre o mesmo homem e a mesma mulher (no máximo 1 em quase todos os tamanhos).
 - **Persistência Local (LocalStorage)**: Não perde o andamento dos jogos caso a página seja fechada ou recarregada.
 - **Design Sunset & Sand**: Interface esportiva moderna em Dark Mode com tipografia Google Fonts (*Outfit* e *Plus Jakarta Sans*).
 

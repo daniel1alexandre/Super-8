@@ -333,40 +333,41 @@ function generateDuplasFixasRoundRobin(teams) {
   return rounds;
 }
 
-/**
- * Super 8 Mistas Individual
- * 8 homens + 8 mulheres → 7 rodadas, 4 quadras por rodada.
+/* ─── Mistas: rodadas-base ────────────────────────────────────────────
+ * Cada partida da rodada-base é [homemA, mulherA, homemB, mulherB]. As demais
+ * rodadas saem dela somando o número da rodada a cada índice (módulo N, ou
+ * módulo N-1 com o último homem e a última mulher fixos quando N é par).
+ * No 9 a soma é feita dígito a dígito na base 3.
  *
- * Algoritmo: aplica Berger separadamente para homens e para mulheres.
- * Em cada rodada r, quadra k:
- *   Dupla A = (homem da posA_men, mulher da posA_women)
- *   Dupla B = (homem da posB_men, mulher da posB_women)
- *
- * Isso garante que cada homem joga contra todos os outros homens ao longo
- * do torneio, cada mulher joga contra todas as outras mulheres, e as
- * duplas mistas rotacionam a cada rodada.
+ * Garantias (verificadas em tests/schedule.test.js):
+ * - cada atleta enfrenta cada pessoa do mesmo gênero exatamente 1x;
+ * - nenhuma dupla mista se repete;
+ * - homem x mulher: no máximo 1x em 5, 7, 8, 9 e 11; no máximo 2x em 10 e 12.
  */
-// Configuração balanceada para Super 8 Mistas (8 Homens + 8 Mulheres, 7 rodadas)
-// Garante:
-// - Cada homem enfrenta cada outro homem exatamente 1x (28 confrontos únicos)
-// - Cada mulher enfrenta cada outra mulher exatamente 1x (28 confrontos únicos)
-// - Cada atleta joga com 7 parceiros(as) diferentes (56 parcerias 100% únicas)
-// - Confrontos homem vs mulher são distribuídos uniformemente (máx. 2x, eliminando anomalias de 6x)
-const MIXED_SUPER8_CONFIG = {
-  womenRoundOrder: [0, 1, 2, 3, 6, 4, 5],
-  courtPermutations: [
-    [3, 0, 1, 2],
-    [0, 3, 2, 1],
-    [1, 2, 3, 0],
-    [1, 0, 2, 3],
-    [0, 2, 1, 3],
-    [1, 0, 3, 2],
-    [3, 2, 1, 0]
-  ],
-  roundFlips: [11, 12, 8, 5, 7, 7, 6]
+const MIXED_BASE_ROUNDS = {
+  5: [[1, 0, 4, 1], [2, 2, 3, 4]],
+  7: [[1, 0, 6, 1], [2, 3, 5, 5], [3, 6, 4, 2]],
+  8: [[0, 0, 1, 2], [2, 5, 4, 6], [3, 7, 6, 3], [5, 4, 7, 1]],
+  9: [[6, 1, 3, 0], [7, 7, 5, 3], [2, 5, 1, 8], [8, 4, 4, 6]],
+  10: [[7, 4, 1, 0], [4, 6, 5, 5], [0, 7, 2, 9], [6, 1, 9, 3], [8, 2, 3, 8]],
+  11: [[1, 0, 2, 3], [3, 1, 6, 10], [4, 7, 8, 8], [5, 2, 10, 6], [7, 9, 9, 4]],
+  12: [[8, 0, 10, 1], [3, 4, 7, 6], [0, 7, 1, 10], [9, 2, 4, 9], [6, 3, 11, 8], [5, 5, 2, 11]]
 };
 
-/* ─── Mistas para N Homens + N Mulheres (N ≠ 8) ───────────────────────
+function _mixedRoundsFromBase(n) {
+  const base = MIXED_BASE_ROUNDS[n];
+  const m = n % 2 ? n : n - 1;
+  const shift = (x, r) => {
+    if (x === m) return x; // atleta fixo (N par)
+    if (n === 9) return ((Math.floor(x / 3) + Math.floor(r / 3)) % 3) * 3 + (x % 3 + r % 3) % 3;
+    return (x + r) % m;
+  };
+  // As partidas trocam de quadra a cada rodada, para ninguém ficar preso à mesma
+  return Array.from({ length: m }, (_, r) =>
+    base.map((_, k) => base[(k + r) % base.length].map(x => shift(x, r))));
+}
+
+/* ─── Mistas: tamanhos sem rodada-base (4, 6 e outros) ───────────────────────
  * Homens e mulheres seguem o rodízio Berger (cada atleta enfrenta cada pessoa
  * do mesmo gênero exatamente 1x). Uma busca local determinística escolhe, para
  * cada rodada, qual rodada Berger das mulheres usar, em qual quadra e de que
@@ -444,65 +445,47 @@ function _buildMixedConfig(n) {
   return best;
 }
 
-// Grades Mistas pré-calculadas (busca offline). Garantias: cada homem enfrenta cada homem 1x,
-// cada mulher enfrenta cada mulher 1x. Duplas mistas sem repetição em 4–8 e 10;
-// 9, 11 e 12 têm 1 única parceria repetida. Confronto H x M no máximo 4x.
+// Grades pré-calculadas para 4 e 6: mesmo gênero 1x, sem dupla mista repetida, H x M no máximo 2x.
 const MIXED_CONFIGS = {
   4: { womenRoundOrder: [2,0,1], courtPermutations: [[1,0],[1,0],[1,0]], roundFlips: [0,0,0] },
-  5: { womenRoundOrder: [2,4,3,0,1], courtPermutations: [[0,1],[1,0],[1,0],[0,1],[0,1]], roundFlips: [3,1,2,2,2] },
   6: { womenRoundOrder: [0,3,1,4,2], courtPermutations: [[0,2,1],[2,1,0],[0,1,2],[1,2,0],[0,1,2]], roundFlips: [2,5,5,0,3] },
-  7: { womenRoundOrder: [4,5,0,1,2,6,3], courtPermutations: [[1,2,0],[1,2,0],[0,1,2],[2,1,0],[1,2,0],[0,2,1],[2,1,0]], roundFlips: [4,2,2,2,5,0,4] },
-  9: { womenRoundOrder: [0,2,1,5,4,8,7,6,3], courtPermutations: [[3,0,2,1],[0,3,2,1],[3,2,1,0],[3,2,0,1],[1,0,2,3],[1,0,2,3],[2,3,0,1],[2,1,0,3],[2,3,0,1]], roundFlips: [0,14,12,6,4,9,14,13,15] },
-  10: { womenRoundOrder: [8,0,1,6,2,4,3,7,5], courtPermutations: [[1,0,4,2,3],[4,1,2,0,3],[1,3,0,2,4],[0,1,3,2,4],[3,1,0,4,2],[3,0,4,2,1],[4,1,0,3,2],[4,2,0,1,3],[4,2,3,1,0]], roundFlips: [14,19,27,15,19,6,20,2,7] },
-  11: { womenRoundOrder: [2,7,3,8,0,5,6,1,4,9,10], courtPermutations: [[1,0,2,4,3],[0,1,2,4,3],[1,3,2,0,4],[4,3,0,1,2],[0,1,2,4,3],[2,0,1,4,3],[2,4,0,3,1],[0,4,2,1,3],[4,0,2,1,3],[2,4,0,1,3],[0,2,3,1,4]], roundFlips: [7,11,21,29,23,0,15,14,9,16,15] },
-  12: { womenRoundOrder: [6,0,5,2,1,10,3,7,8,9,4], courtPermutations: [[1,5,3,0,2,4],[5,1,3,4,2,0],[3,5,0,1,4,2],[5,2,1,4,0,3],[2,1,4,3,5,0],[0,3,5,2,4,1],[1,3,5,2,4,0],[3,4,1,2,5,0],[0,5,4,1,2,3],[2,5,0,4,1,3],[3,4,0,2,5,1]], roundFlips: [30,56,13,23,53,39,20,8,4,37,0] },
 };
+
+function _mixedRoundsFromConfig(n) {
+  const positions = generateBergerPositions(n);
+  const cfg = MIXED_CONFIGS[n] || _buildMixedConfig(n);
+  return positions.map((mPairs, r) => mPairs.map((mp, k) => {
+    const wp = positions[cfg.womenRoundOrder[r]][cfg.courtPermutations[r][k]];
+    const flip = (cfg.roundFlips[r] >> k) & 1;
+    return [mp[0], wp[flip ? 1 : 0], mp[1], wp[flip ? 0 : 1]];
+  }));
+}
 
 function generateMixedIndividualMatches(men, women) {
   const n = Math.min(men.length, women.length);
-  const positions = generateBergerPositions(n);
-  const numRounds = positions.length;
-  const cfg = (n === 8) ? MIXED_SUPER8_CONFIG : (MIXED_CONFIGS[n] || _buildMixedConfig(n));
-  const rounds = [];
+  const schedule = MIXED_BASE_ROUNDS[n] ? _mixedRoundsFromBase(n) : _mixedRoundsFromConfig(n);
 
-  for (let r = 0; r < numRounds; r++) {
-    const mPairs = positions[r];
-    const wPairs = positions[cfg.womenRoundOrder[r]];
-    const cPerm = cfg.courtPermutations[r];
-    const flipMask = cfg.roundFlips[r];
-    const matches = [];
-    const playingM = new Set(), playingW = new Set();
-
-    for (let k = 0; k < mPairs.length; k++) {
-      const idxManA = mPairs[k][0];
-      const idxManB = mPairs[k][1];
-      const wp = wPairs[cPerm[k]];
-      const flip = (flipMask >> k) & 1;
-      const idxWomanA = flip ? wp[1] : wp[0];
-      const idxWomanB = flip ? wp[0] : wp[1];
-      playingM.add(idxManA); playingM.add(idxManB);
-      playingW.add(idxWomanA); playingW.add(idxWomanB);
-
-      matches.push({
+  return schedule.map((games, r) => {
+    const playing = new Set();
+    const matches = games.map(([manA, womanA, manB, womanB], k) => {
+      const teamA = [men[manA], women[womanA]];
+      const teamB = [men[manB], women[womanB]];
+      [...teamA, ...teamB].forEach(p => playing.add(p));
+      return {
         id: 'R' + (r + 1) + '-M' + (k + 1),
         court: 'Quadra ' + (k + 1),
-        teamA: [men[idxManA], women[idxWomanA]],
-        teamB: [men[idxManB], women[idxWomanB]],
+        teamA,
+        teamB,
         scoreA: 0, scoreB: 0,
         finished: false, isEditing: false, isByeMatch: false,
         isMixed: true
-      });
-    }
+      };
+    });
 
     // N ímpar: 1 homem e 1 mulher folgam em cada rodada
-    const byePlayers = [];
-    for (let i = 0; i < n; i++) if (!playingM.has(i)) byePlayers.push(men[i]);
-    for (let i = 0; i < n; i++) if (!playingW.has(i)) byePlayers.push(women[i]);
-
-    rounds.push({ round: r + 1, matches, byePlayers });
-  }
-
-  return rounds;
+    const byePlayers = [...men.slice(0, n), ...women.slice(0, n)].filter(p => !playing.has(p));
+    return { round: r + 1, matches, byePlayers };
+  });
 }
 
 function generateTournamentMatches(players, category) {

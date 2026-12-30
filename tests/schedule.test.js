@@ -27,22 +27,9 @@ for (let n = 5; n <= 12; n++) {
     assert.deepStrictEqual(pairStats(res.opp, ids), { 1: n * (n - 1) / 2 });
   });
 }
-check('Super 8 Mistas', () => {
-  const men = mk(8, 'm', 'm'), women = mk(8, 'f', 'f');
-  const mi = men.map(p => p.id), wi = women.map(p => p.id);
-  const res = analyze(E.generateTournamentMatches([...men, ...women], 'mistas'), [...mi, ...wi], '');
-  assert.deepStrictEqual(res.issues, []);
-  assert.deepStrictEqual(pairStats(res.opp, mi), { 1: 28 }, 'H x H');
-  assert.deepStrictEqual(pairStats(res.opp, wi), { 1: 28 }, 'M x M');
-  mi.forEach(a => wi.forEach(b => {
-    assert.ok((res.partner[key(a, b)] || 0) <= 1, 'dupla mista repetida');
-    assert.ok((res.opp[key(a, b)] || 0) <= 2, 'confronto H x M repetido demais');
-  }));
-});
-// Demais formatos Mistas: N Homens + N Mulheres
-// Máximo de parcerias mistas repetidas tolerado por tamanho (9, 11 e 12 têm 1 repetição)
-const MIXED_MAX_PARTNER_REPEATS = { 9: 1, 11: 1, 12: 1 };
-for (const n of [4, 5, 6, 7, 9, 10, 11, 12]) {
+// Mistas: N Homens + N Mulheres. Limite de confrontos entre cada homem e cada mulher:
+const MIXED_MAX_CROSS = { 4: 1, 5: 1, 6: 2, 7: 1, 8: 1, 9: 1, 10: 2, 11: 1, 12: 2 };
+for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12]) {
   check(`Super ${n} Mistas`, () => {
     const men = mk(n, 'm', 'm'), women = mk(n, 'f', 'f');
     const mi = men.map(p => p.id), wi = women.map(p => p.id);
@@ -59,8 +46,8 @@ for (const n of [4, 5, 6, 7, 9, 10, 11, 12]) {
       repeats += Math.max(0, (res.partner[key(a, b)] || 0) - 1);
       maxCross = Math.max(maxCross, res.opp[key(a, b)] || 0);
     }));
-    assert.ok(repeats <= (MIXED_MAX_PARTNER_REPEATS[n] || 0), 'duplas mistas repetidas: ' + repeats);
-    assert.ok(maxCross <= 4, 'confronto H x M repetido demais: ' + maxCross);
+    assert.ok(repeats === 0, 'duplas mistas repetidas: ' + repeats);
+    assert.ok(maxCross <= MIXED_MAX_CROSS[n], 'confronto H x M repetido demais: ' + maxCross);
     const g = Object.values(res.games); assert.ok(Math.max(...g) === Math.min(...g), 'jogos desbalanceados');
     if (n % 2) assert.ok(Object.values(res.byes).every(v => v === 1), 'cada atleta deve folgar exatamente 1x');
   });
