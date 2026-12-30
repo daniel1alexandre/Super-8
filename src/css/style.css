@@ -4878,3 +4878,15 @@ body.tv-mode #tv-mode-dashboard {
     margin-left: 0;
   }
 }
+
+/* Classificação das Mistas no telão: lado a lado quando cabe, empilhada quando não cabe */
+.tv-leaderboard-container .leaderboard-dual-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 570px), 1fr));
+  gap: 1.25rem;
+}
+.tv-leaderboard-container .dual-column {
+  min-width: 0;
+}
+.tv-leaderboard-container .table-card {
+  overflow-x: auto;
+}
