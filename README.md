@@ -37,7 +37,7 @@ No menu **Torneios de Grupos** o organizador informa o título, a quantidade de 
 - **Gerador de Rodízio Automático**: Algoritmo oficial de 7 rodadas e 14 partidas que garante a rotação matemática perfeita de parceiros.
 - **Placar Interativo em Tempo Real**: Controle de games ponto a ponto com botões rápidos `+` e `-`.
 - **Leaderboard com Pódio Top 3**: Tabela de classificação individual atualizada instantaneamente a cada game marcado.
-- **Modo TV / Telão**: Visual de alto contraste para telas e TVs na quadra/arena, com **rodízio automático** entre jogos Realizados e Por Acontecer (rolagem automática quando a lista não cabe na tela) e botão **📡 Espelhar na TV** com o passo a passo de AirPlay, Chromecast/Smart View, Miracast e HDMI (a tela não apaga durante o torneio).
+- **Modo TV / Telão**: Visual de alto contraste para telas e TVs na quadra/arena, com **rodízio automático** entre Todos os Confrontos, Realizados, Por Acontecer e Classificação, sempre ligado ao abrir o telão (rolagem automática quando a lista não cabe na tela) e botão **📡 Espelhar na TV** com o passo a passo de AirPlay, Chromecast/Smart View, Miracast e HDMI (a tela não apaga durante o torneio).
 - **Compartilhar (WhatsApp)**: Mensagem padronizada com cabeçalho do app, nome do evento e as informações (classificação, últimos resultados e próximos jogos), em todos os torneios.
 - **Mistas em vários formatos**: Super 4 a Super 12 Mistas (N homens + N mulheres), com grades que fazem cada atleta enfrentar uma vez cada pessoa do mesmo gênero.
 - **Persistência Local (LocalStorage)**: Não perde o andamento dos jogos caso a página seja fechada ou recarregada.
