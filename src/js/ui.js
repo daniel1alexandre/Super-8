@@ -1629,8 +1629,6 @@ class TournamentUI {
       btn.addEventListener('click', (e) => {
         const view = e.currentTarget.dataset.view;
         this.setTvView(view);
-        // Vai direto para a visão escolhida e o rodízio continua a partir dela
-        this._tvRotateStep(true);
       });
     });
 
@@ -1639,19 +1637,8 @@ class TournamentUI {
       btn.addEventListener('click', (e) => {
         const filter = e.currentTarget.dataset.filter;
         this.setTvFilter(filter);
-        // Vai direto para a tela escolhida e o rodízio continua a partir dela
-        this._tvRotateStep(true);
       });
     });
-
-    // Rodízio automático: pausa momentânea (volta a ligar ao reabrir o telão)
-    const btnRotate = document.getElementById('btn-tv-rotate');
-    if (btnRotate) {
-      btnRotate.addEventListener('click', () => {
-        if (this._tvAutoRotate) this.stopTvRotation();
-        else this.startTvRotation();
-      });
-    }
 
     // Espelhar na TV
     const btnMirror = document.getElementById('btn-tv-mirror');
@@ -1724,17 +1711,13 @@ class TournamentUI {
       if (tvDashboard) {
         tvDashboard.style.display = 'flex';
       }
-      // O telão sempre abre em Todos os Confrontos, com o rodízio ligado
+      // O telão sempre abre em Todos os Confrontos
       this.setTvView('matches');
       this.setTvFilter('all');
       this.renderTvMode();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       this._requestWakeLock();
-      this.startTvRotation();
     } else {
-      this._clearTvRotationTimers();
-      const ind = document.getElementById('tv-rotation-indicator');
-      if (ind) ind.style.display = 'none';
       this._releaseWakeLock();
       document.body.classList.remove('tv-mode');
       if (btn) {
@@ -1801,136 +1784,6 @@ class TournamentUI {
       btn.classList.toggle('active', btn.dataset.filter === filter);
     });
     this.renderTvMiniCards(filter);
-  }
-
-  /* ─── RODÍZIO AUTOMÁTICO NO TELÃO (Todos → Realizados → Por Acontecer → Classificação) ─── */
-
-  _tvMatchCounts() {
-    let finished = 0, pending = 0;
-    (this.sm.state.rounds || []).forEach(rd => (rd.matches || []).forEach(m => {
-      if (m.isByeMatch) return;
-      if (m.finished) finished++; else pending++;
-    }));
-    return { finished, pending };
-  }
-
-  startTvRotation() {
-    this._tvAutoRotate = true;
-    this._updateTvRotateButton();
-    this._tvRotateStep(true);
-  }
-
-  stopTvRotation() {
-    this._tvAutoRotate = false;
-    this._clearTvRotationTimers();
-    this._updateTvRotateButton();
-    const ind = document.getElementById('tv-rotation-indicator');
-    if (ind) ind.style.display = 'none';
-  }
-
-  _clearTvRotationTimers() {
-    if (this._tvRotateTimer) { clearTimeout(this._tvRotateTimer); this._tvRotateTimer = null; }
-    if (this._tvScrollDelay) { clearTimeout(this._tvScrollDelay); this._tvScrollDelay = null; }
-    if (this._tvScrollRaf) { cancelAnimationFrame(this._tvScrollRaf); this._tvScrollRaf = null; }
-  }
-
-  _updateTvRotateButton() {
-    const btn = document.getElementById('btn-tv-rotate');
-    if (!btn) return;
-    btn.classList.toggle('is-on', !!this._tvAutoRotate);
-    btn.innerHTML = this._tvAutoRotate ? '⏸ Pausar Rodízio' : '🔄 Rodízio Automático';
-  }
-
-  // Telas do rodízio, na ordem em que aparecem no telão
-  _tvSlides() {
-    const { finished, pending } = this._tvMatchCounts();
-    const slides = [
-      { id: 'all', label: '⚔️ Todos os Confrontos', show: finished + pending > 0 },
-      { id: 'finished', label: '✅ Realizados', show: finished > 0 },
-      { id: 'pending', label: '⏳ Por Acontecer', show: pending > 0 },
-      // Na tela dividida a classificação já está sempre visível
-      { id: 'leaderboard', label: '🏆 Classificação', show: finished + pending > 0 && this._tvView !== 'split' }
-    ];
-    return slides;
-  }
-
-  _currentTvSlide() {
-    return this._tvView === 'leaderboard' ? 'leaderboard' : (this._tvFilter || 'all');
-  }
-
-  _showTvSlide(id) {
-    if (id === 'leaderboard') {
-      this.setTvView('leaderboard');
-      return;
-    }
-    if (this._tvView === 'leaderboard') this.setTvView('matches');
-    this.setTvFilter(id);
-  }
-
-  // stay = true mantém a tela atual e reinicia o tempo dela; false avança para a próxima
-  _tvRotateStep(stay) {
-    this._clearTvRotationTimers();
-    if (!this._tvAutoRotate || !document.body.classList.contains('tv-mode')) return;
-
-    const ind = document.getElementById('tv-rotation-indicator');
-    const slides = this._tvSlides();
-
-    // Torneio ainda sem jogos: aguarda e verifica de novo
-    if (!slides.some(s => s.show)) {
-      if (ind) ind.style.display = 'none';
-      this._tvRotateTimer = setTimeout(() => this._tvRotateStep(true), 8000);
-      return;
-    }
-
-    const nextFrom = (i) => {
-      for (let k = 1; k <= slides.length; k++) {
-        const s = slides[(i + k) % slides.length];
-        if (s.show) return s;
-      }
-    };
-    const curIdx = slides.findIndex(s => s.id === this._currentTvSlide());
-    const current = (stay && slides[curIdx].show) ? slides[curIdx] : nextFrom(curIdx);
-    const after = nextFrom(slides.indexOf(current));
-    this._showTvSlide(current.id);
-    window.scrollTo({ top: 0 });
-
-    // Tempo de exibição: mínimo 12s; se a lista não couber na tela, rola suavemente até o fim
-    const HOLD_TOP = 4000, HOLD_END = 3000, PX_PER_SEC = 45;
-    const overflow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const scrollMs = overflow > 0 ? (overflow / PX_PER_SEC) * 1000 : 0;
-    const duration = Math.max(12000, HOLD_TOP + scrollMs + HOLD_END);
-
-    if (ind) {
-      ind.style.display = 'flex';
-      const lbl = document.getElementById('tv-rotation-label');
-      const nxt = document.getElementById('tv-rotation-next');
-      if (lbl) lbl.innerHTML = 'Exibindo agora: <strong>' + current.label + '</strong>';
-      if (nxt) {
-        nxt.textContent = after !== current ? 'A seguir: ' + after.label : 'Atualizando automaticamente';
-      }
-      const bar = document.getElementById('tv-rotation-progress-bar');
-      if (bar) {
-        bar.style.transition = 'none';
-        bar.style.width = '0%';
-        void bar.offsetWidth;
-        bar.style.transition = 'width ' + duration + 'ms linear';
-        bar.style.width = '100%';
-      }
-    }
-
-    if (scrollMs > 0) {
-      this._tvScrollDelay = setTimeout(() => {
-        const start = performance.now();
-        const tick = (now) => {
-          const t = Math.min(1, (now - start) / scrollMs);
-          window.scrollTo({ top: overflow * t });
-          if (t < 1) this._tvScrollRaf = requestAnimationFrame(tick);
-        };
-        this._tvScrollRaf = requestAnimationFrame(tick);
-      }, HOLD_TOP);
-    }
-
-    this._tvRotateTimer = setTimeout(() => this._tvRotateStep(false), duration);
   }
 
   /* ─── ESPELHAR NA TV ─────────────────────────────────── */
@@ -2020,8 +1873,7 @@ class TournamentUI {
       if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
     } catch (e) { /* nem todo aparelho permite travar a orientação */ }
     this._requestWakeLock();
-    this.startTvRotation();
-    this.showToast('📺 Tela pronta para a TV! O rodízio das telas continua automático.');
+    this.showToast('📺 Tela pronta para a TV!');
   }
 
   async _requestWakeLock() {
