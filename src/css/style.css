@@ -4708,57 +4708,12 @@ body.tv-mode #tv-mode-dashboard {
 
 
 /* ═══════════════════════════════════════════════════════
-   MODO TV · RODÍZIO AUTOMÁTICO + ESPELHAR NA TV
+   MODO TV · ESPELHAR NA TV
 ═══════════════════════════════════════════════════════ */
-.btn-tv-rotate.is-on {
-  background: rgba(34, 197, 94, 0.16);
-  border-color: rgba(34, 197, 94, 0.45);
-  color: #86efac;
-}
-
 .btn-tv-mirror {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
   border-color: rgba(56, 189, 248, 0.5);
   color: #bae6fd;
-}
-
-.tv-rotation-indicator {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  background: rgba(18, 26, 44, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 1rem 0.7rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.tv-rotation-label {
-  font-size: 1rem;
-  color: #f1f5f9;
-}
-
-.tv-rotation-next {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-left: auto;
-}
-
-.tv-rotation-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.tv-rotation-progress-bar {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--accent-orange), #f97316);
 }
 
 .modal-mirror-content {
@@ -4873,9 +4828,6 @@ body.tv-mode #tv-mode-dashboard {
   .tv-toolbar-actions .btn-tv-action {
     justify-content: center;
     min-width: 0;
-  }
-  .tv-rotation-next {
-    margin-left: 0;
   }
 }
 
